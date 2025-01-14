@@ -120,45 +120,50 @@ body {
 }
 
 @keyframes shipFlight {
-  0% { transform: translate(-200px, 50vh) rotate(0deg); }
-  20% { transform: translate(20vw, 30vh) rotate(-5deg); }
-  40% { transform: translate(40vw, 60vh) rotate(5deg); }
-  60% { transform: translate(60vw, 20vh) rotate(-5deg); }
-  80% { transform: translate(80vw, 40vh) rotate(5deg); }
-  100% { transform: translate(120vw, 50vh) rotate(0deg); }
+  0% { transform: translate(-200px, 50vh) rotate(0deg); animation-play-state: inherit; }
+  20% { transform: translate(20vw, 30vh) rotate(-5deg); animation-play-state: inherit; }
+  40% { transform: translate(40vw, 60vh) rotate(5deg); animation-play-state: inherit; }
+  60% { transform: translate(60vw, 20vh) rotate(-5deg); animation-play-state: inherit; }
+  80% { transform: translate(80vw, 40vh) rotate(5deg); animation-play-state: inherit; }
+  100% { transform: translate(120vw, 50vh) rotate(0deg); animation-play-state: inherit; }
 }
 
 @keyframes beamScan {
-  0%, 100% { transform: scaleY(0); opacity: 0; left: -100%; }
-  20%, 80% { transform: scaleY(1); opacity: 1; }
-  90% { transform: scaleY(0); opacity: 0; left: 200%; }
+  0%, 100% { transform: scaleY(0); opacity: 0; left: -100%; animation-play-state: inherit; }
+  20%, 80% { transform: scaleY(1); opacity: 1; animation-play-state: inherit; }
+  90% { transform: scaleY(0); opacity: 0; left: 200%; animation-play-state: inherit; }
 }
 
 @keyframes scanRotate {
-  from { transform: rotate(0deg); }
-  to { transform: rotate(360deg); }
+  from { transform: rotate(0deg); animation-play-state: inherit; }
+  to { transform: rotate(360deg); animation-play-state: inherit; }
 }
 
 @keyframes textFade {
-  0% { opacity: 0; transform: translateY(20px); }
-  10% { opacity: 1; transform: translateY(0); }
-  90% { opacity: 1; transform: translateY(0); }
-  100% { opacity: 0; transform: translateY(-20px); }
+  0% { opacity: 0; transform: translateY(20px); animation-play-state: inherit; }
+  10% { opacity: 1; transform: translateY(0); animation-play-state: inherit; }
+  90% { opacity: 1; transform: translateY(0); animation-play-state: inherit; }
+  100% { opacity: 0; transform: translateY(-20px); animation-play-state: inherit; }
 }
 
 @keyframes warningFlash {
-  0%, 100% { background: rgba(231, 76, 60, 0); }
-  50% { background: rgba(231, 76, 60, 0.2); }
+  0%, 100% { background: rgba(231, 76, 60, 0); animation-play-state: inherit; }
+  50% { background: rgba(231, 76, 60, 0.2); animation-play-state: inherit; }
 }
 
 @keyframes anomalyPulse {
-  0%, 100% { transform: scale(1); opacity: 0.5; }
-  50% { transform: scale(1.2); opacity: 0.8; }
+  0%, 100% { transform: scale(1); opacity: 0.5; animation-play-state: inherit; }
+  50% { transform: scale(1.2); opacity: 0.8; animation-play-state: inherit; }
 }
 
 @keyframes radarPing {
-  0% { transform: translate(-50%, -50%) scale(0); opacity: 1; }
-  100% { transform: translate(-50%, -50%) scale(3); opacity: 0; }
+  0% { transform: translate(-50%, -50%) scale(0); opacity: 1; animation-play-state: inherit; }
+  100% { transform: translate(-50%, -50%) scale(3); opacity: 0; animation-play-state: inherit; }
+}
+
+@keyframes pulseButton {
+  0%, 100% { transform: scale(1); animation-play-state: inherit; }
+  50% { transform: scale(1.05); animation-play-state: inherit; }
 }
 
 .control-buttons {
@@ -204,9 +209,8 @@ body {
   animation: pulseButton 2s infinite;
 }
 
-@keyframes pulseButton {
-  0%, 100% { transform: scale(1); }
-  50% { transform: scale(1.05); }
+.paused {
+  animation-play-state: paused !important;
 }
 
 .hidden {

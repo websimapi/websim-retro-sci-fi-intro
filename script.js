@@ -15,6 +15,8 @@ class AudioVisualizer {
       { text: "Multiple Hostile Entities Confirmed", time: 18000 }
     ];
     this.activeTimers = [];
+    this.isPaused = false;
+    this.animationFrame = null;
     this.setupControls();
   }
 
@@ -43,14 +45,18 @@ class AudioVisualizer {
 
   togglePlayback() {
     const toggleButton = document.getElementById('toggleButton');
-    if (this.audio.paused) {
-      this.audio.play();
-      toggleButton.textContent = 'Pause';
-      this.audioCtx.resume();
-    } else {
+    this.isPaused = !this.isPaused;
+    
+    if (this.isPaused) {
       this.audio.pause();
       toggleButton.textContent = 'Play';
       this.audioCtx.suspend();
+      this.pauseAllAnimations();
+    } else {
+      this.audio.play();
+      toggleButton.textContent = 'Pause';
+      this.audioCtx.resume();
+      this.resumeAllAnimations();
     }
   }
 
@@ -157,8 +163,51 @@ class AudioVisualizer {
     document.querySelector('.energy-beam').style.animation = 'beamScan 4s infinite';
   }
 
+  pauseAllAnimations() {
+    // Pause all animated elements
+    document.body.style.setProperty('animation-play-state', 'paused', 'important');
+    
+    // Get all elements with animations
+    const animatedElements = document.querySelectorAll(
+      '.spacecraft, .energy-beam, .planetary-scan, .scan-line, ' +
+      '.radar-ping, .anomaly, .warning-overlay, #starfield > div'
+    );
+    
+    // Pause each element's animations
+    animatedElements.forEach(element => {
+      element.style.setProperty('animation-play-state', 'paused', 'important');
+    });
+
+    // Stop the visualizer animation
+    if (this.animationFrame) {
+      cancelAnimationFrame(this.animationFrame);
+      this.animationFrame = null;
+    }
+  }
+
+  resumeAllAnimations() {
+    // Resume all animated elements
+    document.body.style.setProperty('animation-play-state', 'running', 'important');
+    
+    // Get all elements with animations
+    const animatedElements = document.querySelectorAll(
+      '.spacecraft, .energy-beam, .planetary-scan, .scan-line, ' +
+      '.radar-ping, .anomaly, .warning-overlay, #starfield > div'
+    );
+    
+    // Resume each element's animations
+    animatedElements.forEach(element => {
+      element.style.setProperty('animation-play-state', 'running', 'important');
+    });
+
+    // Restart the visualizer animation
+    if (!this.animationFrame) {
+      this.draw();
+    }
+  }
+
   draw() {
-    if (this.analyser) {
+    if (this.analyser && !this.isPaused) {
       this.analyser.getByteFrequencyData(this.dataArray);
       
       this.ctx.fillStyle = 'rgba(0, 0, 0, 0.2)';
@@ -179,9 +228,9 @@ class AudioVisualizer {
         
         x += barWidth + 1;
       }
+      
+      this.animationFrame = requestAnimationFrame(this.draw.bind(this));
     }
-    
-    requestAnimationFrame(this.draw.bind(this));
   }
 }
 
