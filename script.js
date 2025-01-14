@@ -21,6 +21,10 @@ class AudioVisualizer {
     this.activeTimers = [];
     this.isPaused = false;
     this.animationFrame = null;
+    this.ships = new Set();
+    this.projectiles = new Set();
+    this.lastFrameTime = 0;
+    this.deltaTime = 0;
     this.setupControls();
   }
 
@@ -45,6 +49,8 @@ class AudioVisualizer {
     this.audio.play();
     this.startStorySequence();
     this.draw();
+    this.lastFrameTime = performance.now();
+    this.updateGameState(this.lastFrameTime);
   }
 
   togglePlayback() {
@@ -170,6 +176,10 @@ class AudioVisualizer {
     shipSVG.setAttribute('class', 'ship');
     
     let pathData = '';
+    let speed = 0;
+    let health = 0;
+    let fireRate = 0;
+
     switch(type) {
       case 'scout':
         pathData = `
@@ -177,6 +187,9 @@ class AudioVisualizer {
           <path d="M20,25 L40,15 L70,15 L80,25 L70,35 L40,35 L20,25" fill="#2980b9"/>
           <circle cx="60" cy="25" r="5" fill="#e74c3c"/>
         `;
+        speed = 3;
+        health = 50;
+        fireRate = 1000;
         break;
       case 'battle':
         pathData = `
@@ -185,6 +198,9 @@ class AudioVisualizer {
           <rect x="40" y="20" width="30" height="10" fill="#95a5a6"/>
           <circle cx="75" cy="25" r="5" fill="#f1c40f"/>
         `;
+        speed = 2;
+        health = 100;
+        fireRate = 1500;
         break;
       case 'stealth':
         pathData = `
@@ -192,6 +208,9 @@ class AudioVisualizer {
           <path d="M30,25 L50,20 L80,25 L50,30 Z" fill="#34495e"/>
           <polygon points="70,23 75,25 70,27" fill="#3498db"/>
         `;
+        speed = 4;
+        health = 30;
+        fireRate = 2000;
         break;
       case 'mothership':
         pathData = `
@@ -202,37 +221,192 @@ class AudioVisualizer {
           <path d="M30,15 L20,25 L30,35" fill="none" stroke="#ecf0f1" stroke-width="2"/>
           <path d="M70,15 L80,25 L70,35" fill="none" stroke="#ecf0f1" stroke-width="2"/>
         `;
+        speed = 1;
+        health = 200;
+        fireRate = 3000;
         break;
     }
     
     shipSVG.innerHTML = pathData;
     shipContainer.appendChild(shipSVG);
     document.getElementById('scene').appendChild(shipContainer);
+
+    // Store ship data
+    const shipData = {
+      element: shipContainer,
+      type,
+      speed,
+      health,
+      fireRate,
+      lastFired: 0,
+      bounds: shipContainer.getBoundingClientRect()
+    };
+    
+    this.ships.add(shipData);
+    this.startShipBehavior(shipData);
   }
 
-  createRadarPing(x, y) {
-    const ping = document.createElement('div');
-    ping.className = 'radar-ping';
-    ping.style.left = `${x}%`;
-    ping.style.top = `${y}%`;
-    ping.style.animation = 'radarPing 2s infinite';
-    document.getElementById('scene').appendChild(ping);
+  startShipBehavior(ship) {
+    const fireProjectile = () => {
+      if (this.isPaused) return;
+      
+      const now = Date.now();
+      if (now - ship.lastFired >= ship.fireRate) {
+        ship.lastFired = now;
+        this.createProjectile(ship);
+      }
+    };
+
+    // Start firing behavior
+    setInterval(fireProjectile, ship.fireRate);
   }
 
-  createAnomaly() {
-    const anomaly = document.createElement('div');
-    anomaly.className = 'anomaly';
-    anomaly.style.left = `${Math.random() * 80 + 10}%`;
-    anomaly.style.top = `${Math.random() * 80 + 10}%`;
-    anomaly.style.animation = 'anomalyPulse 2s infinite';
-    document.getElementById('scene').appendChild(anomaly);
+  createProjectile(ship) {
+    const projectile = document.createElement('div');
+    projectile.className = 'projectile';
+    const bounds = ship.element.getBoundingClientRect();
+    
+    projectile.style.cssText = `
+      position: absolute;
+      width: 8px;
+      height: 3px;
+      background: ${this.getProjectileColor(ship.type)};
+      left: ${bounds.left + bounds.width}px;
+      top: ${bounds.top + bounds.height / 2}px;
+      filter: drop-shadow(0 0 5px ${this.getProjectileColor(ship.type)});
+      z-index: 4;
+      transition: transform 0.1s linear;
+    `;
+    
+    document.getElementById('scene').appendChild(projectile);
+    
+    const projectileData = {
+      element: projectile,
+      speed: 10,
+      direction: this.getProjectileDirection(ship.type)
+    };
+    
+    this.projectiles.add(projectileData);
   }
 
-  intensifyEffects() {
-    for(let i = 0; i < 3; i++) {
-      setTimeout(() => this.createAnomaly(), i * 1000);
+  getProjectileColor(shipType) {
+    const colors = {
+      scout: '#3498db',
+      battle: '#e74c3c',
+      stealth: '#2ecc71',
+      mothership: '#9b59b6'
+    };
+    return colors[shipType] || '#fff';
+  }
+
+  getProjectileDirection(shipType) {
+    const directions = {
+      scout: { x: 1, y: 0 },
+      battle: { x: -1, y: 0 },
+      stealth: { x: 1, y: 0.2 },
+      mothership: { x: 0, y: 1 }
+    };
+    return directions[shipType] || { x: 1, y: 0 };
+  }
+
+  updateGameState(timestamp) {
+    if (this.isPaused) return;
+    
+    this.deltaTime = timestamp - this.lastFrameTime;
+    this.lastFrameTime = timestamp;
+
+    // Update projectiles
+    this.projectiles.forEach(projectile => {
+      const bounds = projectile.element.getBoundingClientRect();
+      const newX = bounds.left + projectile.direction.x * projectile.speed;
+      const newY = bounds.top + projectile.direction.y * projectile.speed;
+      
+      projectile.element.style.transform = `translate(${projectile.direction.x * projectile.speed}px, ${projectile.direction.y * projectile.speed}px)`;
+
+      // Remove off-screen projectiles
+      if (newX < 0 || newX > window.innerWidth || newY < 0 || newY > window.innerHeight) {
+        projectile.element.remove();
+        this.projectiles.delete(projectile);
+      }
+    });
+
+    // Update ships
+    this.ships.forEach(ship => {
+      ship.bounds = ship.element.getBoundingClientRect();
+    });
+
+    // Check collisions
+    this.checkCollisions();
+
+    requestAnimationFrame(this.updateGameState.bind(this));
+  }
+
+  checkCollisions() {
+    this.projectiles.forEach(projectile => {
+      const projectileBounds = projectile.element.getBoundingClientRect();
+      
+      this.ships.forEach(ship => {
+        if (this.detectCollision(projectileBounds, ship.bounds)) {
+          this.handleCollision(projectile, ship);
+        }
+      });
+    });
+  }
+
+  detectCollision(bounds1, bounds2) {
+    return !(bounds1.right < bounds2.left || 
+             bounds1.left > bounds2.right || 
+             bounds1.bottom < bounds2.top || 
+             bounds1.top > bounds2.bottom);
+  }
+
+  handleCollision(projectile, ship) {
+    // Create explosion effect
+    this.createExplosionEffect(ship.bounds);
+    
+    // Remove projectile
+    projectile.element.remove();
+    this.projectiles.delete(projectile);
+    
+    // Damage ship
+    ship.health -= 10;
+    
+    if (ship.health <= 0) {
+      this.destroyShip(ship);
+    } else {
+      ship.element.style.filter = 'brightness(2)';
+      setTimeout(() => {
+        if (ship.element) {
+          ship.element.style.filter = '';
+        }
+      }, 100);
     }
-    document.querySelector('.energy-beam').style.animation = 'beamScan 4s infinite';
+  }
+
+  createExplosionEffect(bounds) {
+    const explosion = document.createElement('div');
+    explosion.className = 'explosion';
+    explosion.style.cssText = `
+      position: absolute;
+      left: ${bounds.left + bounds.width / 2}px;
+      top: ${bounds.top + bounds.height / 2}px;
+      transform: translate(-50%, -50%);
+      width: 20px;
+      height: 20px;
+      background: radial-gradient(circle, #fff, #ff0);
+      border-radius: 50%;
+      animation: explode 0.5s forwards;
+      z-index: 5;
+    `;
+    
+    document.getElementById('scene').appendChild(explosion);
+    setTimeout(() => explosion.remove(), 500);
+  }
+
+  destroyShip(ship) {
+    this.createExplosionEffect(ship.bounds);
+    ship.element.remove();
+    this.ships.delete(ship);
   }
 
   pauseAllAnimations() {
@@ -336,6 +510,31 @@ class AudioVisualizer {
       
       this.animationFrame = requestAnimationFrame(this.draw.bind(this));
     }
+  }
+
+  createRadarPing(x, y) {
+    const ping = document.createElement('div');
+    ping.className = 'radar-ping';
+    ping.style.left = `${x}%`;
+    ping.style.top = `${y}%`;
+    ping.style.animation = 'radarPing 2s infinite';
+    document.getElementById('scene').appendChild(ping);
+  }
+
+  createAnomaly() {
+    const anomaly = document.createElement('div');
+    anomaly.className = 'anomaly';
+    anomaly.style.left = `${Math.random() * 80 + 10}%`;
+    anomaly.style.top = `${Math.random() * 80 + 10}%`;
+    anomaly.style.animation = 'anomalyPulse 2s infinite';
+    document.getElementById('scene').appendChild(anomaly);
+  }
+
+  intensifyEffects() {
+    for(let i = 0; i < 3; i++) {
+      setTimeout(() => this.createAnomaly(), i * 1000);
+    }
+    document.querySelector('.energy-beam').style.animation = 'beamScan 4s infinite';
   }
 }
 

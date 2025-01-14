@@ -30,6 +30,11 @@ body {
   width: 150px;
   height: 75px;
   z-index: 3;
+  transition: filter 0.1s ease;
+}
+
+.spacecraft.hit {
+  filter: brightness(2);
 }
 
 .ship {
@@ -142,34 +147,34 @@ body {
 }
 
 @keyframes scoutFlight {
-  0% { transform: translate(-200px, 50vh) rotate(0deg); }
-  20% { transform: translate(20vw, 30vh) rotate(-5deg); }
-  40% { transform: translate(40vw, 60vh) rotate(5deg); }
-  60% { transform: translate(60vw, 20vh) rotate(-5deg); }
-  80% { transform: translate(80vw, 40vh) rotate(5deg); }
-  100% { transform: translate(120vw, 50vh) rotate(0deg); }
+  0% { transform: translate(-200px, 50vh) rotate(0deg) translateY(0); }
+  20% { transform: translate(20vw, 30vh) rotate(-5deg) translateY(-20px); }
+  40% { transform: translate(40vw, 60vh) rotate(5deg) translateY(20px); }
+  60% { transform: translate(60vw, 20vh) rotate(-5deg) translateY(-30px); }
+  80% { transform: translate(80vw, 40vh) rotate(5deg) translateY(30px); }
+  100% { transform: translate(120vw, 50vh) rotate(0deg) translateY(0); }
 }
 
 @keyframes battleFlight {
-  0% { transform: translate(120vw, 30vh) rotate(0deg); }
-  25% { transform: translate(80vw, 40vh) rotate(5deg); }
-  50% { transform: translate(50vw, 20vh) rotate(-5deg); }
-  75% { transform: translate(20vw, 60vh) rotate(5deg); }
-  100% { transform: translate(-200px, 30vh) rotate(0deg); }
+  0% { transform: translate(120vw, 30vh) rotate(0deg) translateY(0); }
+  25% { transform: translate(80vw, 40vh) rotate(5deg) translateY(30px); }
+  50% { transform: translate(50vw, 20vh) rotate(-5deg) translateY(-30px); }
+  75% { transform: translate(20vw, 60vh) rotate(5deg) translateY(20px); }
+  100% { transform: translate(-200px, 30vh) rotate(0deg) translateY(0); }
 }
 
 @keyframes stealthFlight {
-  0% { transform: translate(-150px, 70vh) rotate(0deg); opacity: 0.4; }
-  30% { transform: translate(30vw, 50vh) rotate(-10deg); opacity: 0.8; }
-  60% { transform: translate(60vw, 40vh) rotate(10deg); opacity: 0.4; }
-  100% { transform: translate(110vw, 70vh) rotate(0deg); opacity: 0.8; }
+  0% { transform: translate(-150px, 70vh) rotate(0deg) translateY(0) scale(1); opacity: 0.4; }
+  30% { transform: translate(30vw, 50vh) rotate(-10deg) translateY(-20px) scale(1.2); opacity: 0.8; }
+  60% { transform: translate(60vw, 40vh) rotate(10deg) translateY(20px) scale(0.8); opacity: 0.4; }
+  100% { transform: translate(110vw, 70vh) rotate(0deg) translateY(0) scale(1); opacity: 0.8; }
 }
 
 @keyframes mothershipFlight {
-  0% { transform: translate(50vw, -200px) rotate(0deg); }
-  40% { transform: translate(50vw, 30vh) rotate(0deg); }
-  60% { transform: translate(50vw, 30vh) rotate(0deg); }
-  100% { transform: translate(50vw, -200px) rotate(0deg); }
+  0% { transform: translate(50vw, -200px) rotate(0deg) scale(1); }
+  40% { transform: translate(50vw, 30vh) rotate(0deg) scale(1.1); }
+  60% { transform: translate(50vw, 30vh) rotate(0deg) scale(0.9); }
+  100% { transform: translate(50vw, -200px) rotate(0deg) scale(1); }
 }
 
 @keyframes beamScan {
@@ -208,6 +213,26 @@ body {
 @keyframes pulseButton {
   0%, 100% { transform: scale(1); }
   50% { transform: scale(1.05); }
+}
+
+.projectile {
+  position: absolute;
+  pointer-events: none;
+}
+
+@keyframes explode {
+  0% {
+    transform: translate(-50%, -50%) scale(1);
+    opacity: 1;
+  }
+  100% {
+    transform: translate(-50%, -50%) scale(3);
+    opacity: 0;
+  }
+}
+
+.explosion {
+  pointer-events: none;
 }
 
 .control-buttons {
