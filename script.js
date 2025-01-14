@@ -31,6 +31,7 @@ class AudioVisualizer {
     this.lastFrameTime = 0;
     this.deltaTime = 0;
     this.setupControls();
+    this.setupClickHandler();
   }
 
   setupControls() {
@@ -631,6 +632,118 @@ class AudioVisualizer {
       setTimeout(() => this.createAnomaly(), i * 1000);
     }
     document.querySelector('.energy-beam').style.animation = 'beamScan 4s infinite';
+  }
+
+  setupClickHandler() {
+    const scene = document.getElementById('scene');
+    scene.addEventListener('click', (e) => {
+      if (!this.isPaused) {
+        this.createBombExplosion(e.clientX, e.clientY);
+      }
+    });
+    
+    // Add touch support
+    scene.addEventListener('touchstart', (e) => {
+      if (!this.isPaused) {
+        e.preventDefault(); // Prevent default touch behavior
+        const touch = e.touches[0];
+        this.createBombExplosion(touch.clientX, touch.clientY);
+      }
+    });
+  }
+
+  createBombExplosion(x, y) {
+    // Create initial bomb drop effect
+    const bomb = document.createElement('div');
+    bomb.style.cssText = `
+      position: absolute;
+      left: ${x}px;
+      top: ${y}px;
+      width: 8px;
+      height: 8px;
+      background: #e74c3c;
+      border-radius: 50%;
+      transform: translate(-50%, -50%);
+      z-index: 4;
+      pointer-events: none;
+      animation: bombDrop 0.5s forwards;
+    `;
+    document.getElementById('scene').appendChild(bomb);
+
+    // Create explosion after bomb drop
+    setTimeout(() => {
+      // Remove the bomb
+      bomb.remove();
+
+      // Create main explosion
+      const explosion = document.createElement('div');
+      explosion.style.cssText = `
+        position: absolute;
+        left: ${x}px;
+        top: ${y}px;
+        width: 100px;
+        height: 100px;
+        background: radial-gradient(circle, rgba(231,76,60,0.8) 0%, rgba(231,76,60,0) 70%);
+        transform: translate(-50%, -50%) scale(0);
+        border-radius: 50%;
+        z-index: 4;
+        pointer-events: none;
+        animation: bombExplosion 0.8s forwards;
+      `;
+      document.getElementById('scene').appendChild(explosion);
+
+      // Create shockwave
+      const shockwave = document.createElement('div');
+      shockwave.style.cssText = `
+        position: absolute;
+        left: ${x}px;
+        top: ${y}px;
+        width: 40px;
+        height: 40px;
+        border: 4px solid #e74c3c;
+        transform: translate(-50%, -50%) scale(0);
+        border-radius: 50%;
+        z-index: 4;
+        pointer-events: none;
+        animation: shockwave 1s forwards;
+      `;
+      document.getElementById('scene').appendChild(shockwave);
+
+      // Check for ships in explosion radius
+      this.ships.forEach(ship => {
+        const shipBounds = ship.element.getBoundingClientRect();
+        const shipCenterX = shipBounds.left + shipBounds.width / 2;
+        const shipCenterY = shipBounds.top + shipBounds.height / 2;
+        
+        // Calculate distance from explosion to ship center
+        const distance = Math.sqrt(
+          Math.pow(x - shipCenterX, 2) + 
+          Math.pow(y - shipCenterY, 2)
+        );
+
+        // If ship is within explosion radius
+        if (distance < 100) {
+          // Calculate damage based on distance (more damage closer to center)
+          const damage = Math.floor(50 * (1 - distance / 100));
+          ship.health -= damage;
+
+          // Create hit effect on ship
+          ship.element.classList.add('hit');
+          setTimeout(() => ship.element.classList.remove('hit'), 100);
+
+          // Check if ship is destroyed
+          if (ship.health <= 0) {
+            this.destroyShip(ship);
+          }
+        }
+      });
+
+      // Cleanup
+      setTimeout(() => {
+        explosion.remove();
+        shockwave.remove();
+      }, 1000);
+    }, 500);
   }
 }
 
