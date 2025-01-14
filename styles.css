@@ -66,6 +66,24 @@ body {
   animation: mothershipFlight 25s infinite;
 }
 
+.frigate-ship {
+  width: 180px;
+  height: 90px;
+  animation: frigateFlight 20s infinite;
+}
+
+.interceptor-ship {
+  width: 100px;
+  height: 50px;
+  animation: interceptorFlight 10s infinite;
+}
+
+.carrier-ship {
+  width: 250px;
+  height: 125px;
+  animation: carrierFlight 30s infinite;
+}
+
 .energy-beam {
   position: absolute;
   width: 4px;
@@ -215,9 +233,27 @@ body {
   50% { transform: scale(1.05); }
 }
 
-.projectile {
-  position: absolute;
-  pointer-events: none;
+@keyframes frigateFlight {
+  0% { transform: translate(-200px, 40vh) rotate(0deg); }
+  20% { transform: translate(25vw, 35vh) rotate(-8deg); }
+  40% { transform: translate(45vw, 55vh) rotate(8deg); }
+  60% { transform: translate(65vw, 25vh) rotate(-8deg); }
+  80% { transform: translate(85vw, 45vh) rotate(8deg); }
+  100% { transform: translate(120vw, 40vh) rotate(0deg); }
+}
+
+@keyframes interceptorFlight {
+  0%, 100% { transform: translate(-150px, 60vh) rotate(0deg) scale(1); }
+  25% { transform: translate(25vw, 40vh) rotate(-15deg) scale(1.1); }
+  50% { transform: translate(50vw, 70vh) rotate(15deg) scale(0.9); }
+  75% { transform: translate(75vw, 30vh) rotate(-15deg) scale(1.1); }
+}
+
+@keyframes carrierFlight {
+  0% { transform: translate(120vw, 20vh) rotate(0deg); }
+  30% { transform: translate(70vw, 35vh) rotate(5deg); }
+  60% { transform: translate(40vw, 25vh) rotate(-5deg); }
+  100% { transform: translate(-300px, 20vh) rotate(0deg); }
 }
 
 @keyframes explode {
@@ -231,8 +267,48 @@ body {
   }
 }
 
+@keyframes shieldPulse {
+  0% { transform: scale(1); opacity: 0.8; }
+  100% { transform: scale(2); opacity: 0; }
+}
+
+.projectile {
+  position: absolute;
+  pointer-events: none;
+  transition: transform 0.1s linear;
+}
+
+.projectile.energy {
+  width: 12px;
+  height: 4px;
+  background: #3498db;
+  filter: drop-shadow(0 0 8px #3498db);
+}
+
+.projectile.plasma {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #e74c3c;
+  filter: drop-shadow(0 0 10px #e74c3c);
+}
+
+.projectile.quantum {
+  width: 15px;
+  height: 3px;
+  background: #9b59b6;
+  filter: drop-shadow(0 0 12px #9b59b6);
+}
+
 .explosion {
   pointer-events: none;
+}
+
+.shield-effect {
+  position: absolute;
+  border-radius: 50%;
+  pointer-events: none;
+  animation: shieldPulse 1s forwards;
 }
 
 .control-buttons {

@@ -9,14 +9,19 @@ class AudioVisualizer {
     this.isInitialized = false;
     this.storySequence = [
       { text: "Deep Space - Sector 7", time: 2000 },
-      { text: "Scout Ship Detected", time: 4000 },
+      { text: "Scout Ships on Patrol", time: 4000 },
       { text: "Anomalous Energy Readings Detected", time: 6000 },
       { text: "Battle Cruiser Approaching", time: 8000 },
       { text: "Initiating Planetary Scan...", time: 10000 },
       { text: "Stealth Vessel Signature Found", time: 12000 },
-      { text: "WARNING: Unknown Signatures Present", time: 14000 },
-      { text: "Mothership Entering Sector", time: 16000 },
-      { text: "Multiple Hostile Entities Confirmed", time: 18000 }
+      { text: "Interceptors Launching", time: 14000 },
+      { text: "WARNING: Unknown Signatures Present", time: 16000 },
+      { text: "Frigates Moving into Position", time: 18000 },
+      { text: "Carrier Detected - Multiple Hostiles", time: 20000 },
+      { text: "Mothership Entering Sector", time: 22000 },
+      { text: "Combat Engagement Imminent", time: 24000 },
+      { text: "All Ships - Battle Stations", time: 26000 },
+      { text: "Multiple Hostile Entities Confirmed", time: 28000 }
     ];
     this.activeTimers = [];
     this.isPaused = false;
@@ -139,6 +144,10 @@ class AudioVisualizer {
       case 0:
         this.createShip('scout');
         break;
+      case 1:
+        this.createShip('scout');
+        setTimeout(() => this.createShip('scout'), 1000);
+        break;
       case 2:
         this.createRadarPing(40, 60);
         break;
@@ -155,14 +164,36 @@ class AudioVisualizer {
         this.createShip('stealth');
         break;
       case 6:
+        this.createShip('interceptor');
+        setTimeout(() => this.createShip('interceptor'), 1000);
+        break;
+      case 7:
         this.warningOverlay.style.animation = 'warningFlash 1s infinite';
         this.createAnomaly();
         break;
-      case 7:
+      case 8:
+        this.createShip('frigate');
+        setTimeout(() => this.createShip('frigate'), 1500);
+        break;
+      case 9:
+        this.createShip('carrier');
+        break;
+      case 10:
         this.createShip('mothership');
         break;
-      case 8:
+      case 11:
         this.intensifyEffects();
+        this.createShip('battle');
+        this.createShip('interceptor');
+        break;
+      case 12:
+        this.createShip('frigate');
+        this.createShip('stealth');
+        break;
+      case 13:
+        this.createShip('battle');
+        this.createShip('carrier');
+        setTimeout(() => this.createShip('mothership'), 2000);
         break;
     }
   }
@@ -173,12 +204,13 @@ class AudioVisualizer {
     
     const shipSVG = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
     shipSVG.setAttribute('viewBox', '0 0 100 50');
-    shipSVG.setAttribute('class', 'ship');
+    shipSVG.classList.add('ship');
     
     let pathData = '';
     let speed = 0;
     let health = 0;
     let fireRate = 0;
+    let projectileType = 'energy';
 
     switch(type) {
       case 'scout':
@@ -186,6 +218,8 @@ class AudioVisualizer {
           <path d="M10,25 L30,10 L80,10 L90,25 L80,40 L30,40 L10,25" fill="#3498db"/>
           <path d="M20,25 L40,15 L70,15 L80,25 L70,35 L40,35 L20,25" fill="#2980b9"/>
           <circle cx="60" cy="25" r="5" fill="#e74c3c"/>
+          <path d="M70,20 L75,25 L70,30" fill="none" stroke="#fff" stroke-width="1"/>
+          <circle cx="35" cy="25" r="3" fill="#f1c40f"/>
         `;
         speed = 3;
         health = 50;
@@ -197,20 +231,61 @@ class AudioVisualizer {
           <path d="M15,25 L30,10 L80,10 L85,25 L80,40 L30,40 L15,25" fill="#c0392b"/>
           <rect x="40" y="20" width="30" height="10" fill="#95a5a6"/>
           <circle cx="75" cy="25" r="5" fill="#f1c40f"/>
+          <path d="M25,15 L35,15 M25,35 L35,35" stroke="#fff" stroke-width="2"/>
+          <circle cx="50" cy="25" r="8" fill="#7f8c8d"/>
         `;
         speed = 2;
         health = 100;
         fireRate = 1500;
+        projectileType = 'plasma';
         break;
       case 'stealth':
         pathData = `
-          <path d="M10,25 L40,15 L90,25 L40,35 Z" fill="#2c3e50"/>
-          <path d="M30,25 L50,20 L80,25 L50,30 Z" fill="#34495e"/>
+          <path d="M10,25 L40,15 L90,25 L40,35 Z" fill="#2c3e50" fill-opacity="0.7"/>
+          <path d="M30,25 L50,20 L80,25 L50,30 Z" fill="#34495e" fill-opacity="0.7"/>
           <polygon points="70,23 75,25 70,27" fill="#3498db"/>
+          <circle cx="45" cy="25" r="2" fill="#3498db" fill-opacity="0.5"/>
         `;
         speed = 4;
         health = 30;
         fireRate = 2000;
+        break;
+      case 'frigate':
+        pathData = `
+          <path d="M10,25 L30,5 L85,5 L95,25 L85,45 L30,45 L10,25" fill="#27ae60"/>
+          <path d="M20,25 L35,10 L75,10 L85,25 L75,40 L35,40 L20,25" fill="#2ecc71"/>
+          <rect x="45" y="15" width="25" height="20" fill="#95a5a6"/>
+          <circle cx="65" cy="25" r="6" fill="#f39c12"/>
+          <path d="M30,20 L40,20 M30,30 L40,30" stroke="#fff" stroke-width="2"/>
+        `;
+        speed = 2.5;
+        health = 150;
+        fireRate = 1800;
+        projectileType = 'quantum';
+        break;
+      case 'interceptor':
+        pathData = `
+          <path d="M20,25 L45,15 L85,25 L45,35 Z" fill="#8e44ad"/>
+          <path d="M35,25 L55,20 L75,25 L55,30 Z" fill="#9b59b6"/>
+          <circle cx="65" cy="25" r="3" fill="#f1c40f"/>
+          <path d="M40,22 L45,25 L40,28" fill="#ecf0f1"/>
+        `;
+        speed = 5;
+        health = 40;
+        fireRate = 800;
+        break;
+      case 'carrier':
+        pathData = `
+          <path d="M10,25 L25,5 L85,5 L95,25 L85,45 L25,45 L10,25" fill="#d35400"/>
+          <rect x="30" y="10" width="40" height="30" fill="#e67e22"/>
+          <circle cx="45" cy="25" r="8" fill="#95a5a6"/>
+          <circle cx="65" cy="25" r="8" fill="#95a5a6"/>
+          <path d="M20,20 L25,20 M20,30 L25,30" stroke="#fff" stroke-width="2"/>
+        `;
+        speed = 1.5;
+        health = 300;
+        fireRate = 2500;
+        projectileType = 'plasma';
         break;
       case 'mothership':
         pathData = `
@@ -220,10 +295,12 @@ class AudioVisualizer {
           <circle cx="50" cy="25" r="5" fill="#f1c40f"/>
           <path d="M30,15 L20,25 L30,35" fill="none" stroke="#ecf0f1" stroke-width="2"/>
           <path d="M70,15 L80,25 L70,35" fill="none" stroke="#ecf0f1" stroke-width="2"/>
+          <circle cx="50" cy="25" r="20" fill="none" stroke="#8e44ad" stroke-width="1" stroke-dasharray="4 2"/>
         `;
         speed = 1;
-        health = 200;
+        health = 500;
         fireRate = 3000;
+        projectileType = 'quantum';
         break;
     }
     
@@ -231,7 +308,6 @@ class AudioVisualizer {
     shipContainer.appendChild(shipSVG);
     document.getElementById('scene').appendChild(shipContainer);
 
-    // Store ship data
     const shipData = {
       element: shipContainer,
       type,
@@ -239,6 +315,7 @@ class AudioVisualizer {
       health,
       fireRate,
       lastFired: 0,
+      projectileType,
       bounds: shipContainer.getBoundingClientRect()
     };
     
@@ -263,30 +340,32 @@ class AudioVisualizer {
 
   createProjectile(ship) {
     const projectile = document.createElement('div');
-    projectile.className = 'projectile';
+    projectile.className = `projectile ${ship.projectileType}`;
     const bounds = ship.element.getBoundingClientRect();
     
-    projectile.style.cssText = `
-      position: absolute;
-      width: 8px;
-      height: 3px;
-      background: ${this.getProjectileColor(ship.type)};
-      left: ${bounds.left + bounds.width}px;
-      top: ${bounds.top + bounds.height / 2}px;
-      filter: drop-shadow(0 0 5px ${this.getProjectileColor(ship.type)});
-      z-index: 4;
-      transition: transform 0.1s linear;
-    `;
+    projectile.style.left = `${bounds.left + bounds.width}px`;
+    projectile.style.top = `${bounds.top + bounds.height / 2}px`;
     
     document.getElementById('scene').appendChild(projectile);
     
     const projectileData = {
       element: projectile,
-      speed: 10,
-      direction: this.getProjectileDirection(ship.type)
+      speed: 12,
+      direction: this.getProjectileDirection(ship.type),
+      type: ship.projectileType,
+      damage: this.getProjectileDamage(ship.projectileType)
     };
     
     this.projectiles.add(projectileData);
+  }
+
+  getProjectileDamage(type) {
+    const damages = {
+      energy: 10,
+      plasma: 20,
+      quantum: 30
+    };
+    return damages[type] || 10;
   }
 
   getProjectileColor(shipType) {
@@ -304,9 +383,26 @@ class AudioVisualizer {
       scout: { x: 1, y: 0 },
       battle: { x: -1, y: 0 },
       stealth: { x: 1, y: 0.2 },
-      mothership: { x: 0, y: 1 }
+      mothership: { x: 0, y: 1 },
+      frigate: { x: 0, y: 1 },
+      interceptor: { x: 1, y: 0 },
+      carrier: { x: -1, y: 0 }
     };
     return directions[shipType] || { x: 1, y: 0 };
+  }
+
+  createShieldEffect(bounds) {
+    const shield = document.createElement('div');
+    shield.className = 'shield-effect';
+    shield.style.cssText = `
+      left: ${bounds.left + bounds.width / 2}px;
+      top: ${bounds.top + bounds.height / 2}px;
+      width: ${bounds.width}px;
+      height: ${bounds.height}px;
+      border: 2px solid #3498db;
+    `;
+    document.getElementById('scene').appendChild(shield);
+    setTimeout(() => shield.remove(), 1000);
   }
 
   updateGameState(timestamp) {
@@ -369,7 +465,7 @@ class AudioVisualizer {
     this.projectiles.delete(projectile);
     
     // Damage ship
-    ship.health -= 10;
+    ship.health -= projectile.damage;
     
     if (ship.health <= 0) {
       this.destroyShip(ship);
