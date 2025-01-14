@@ -3,9 +3,10 @@ class AudioVisualizer {
     this.audio = document.getElementById('bgMusic');
     this.canvas = document.getElementById('visualizer');
     this.ctx = this.canvas.getContext('2d');
-    this.audioCtx = new (window.AudioContext || window.webkitAudioContext)();
-    this.analyser = this.audioCtx.createAnalyser();
+    this.audioCtx = null;
+    this.analyser = null;
     this.source = null;
+    this.isInitialized = false;
     this.storySequence = [
       { text: "Deep Space - Sector 7", time: 2000 },
       { text: "Anomalous Energy Readings Detected", time: 6000 },
@@ -13,9 +14,44 @@ class AudioVisualizer {
       { text: "WARNING: Unknown Signatures Present", time: 14000 },
       { text: "Multiple Hostile Entities Confirmed", time: 18000 }
     ];
-    this.setup();
-    this.createStarfield();
-    this.initializeStoryElements();
+    this.activeTimers = [];
+    this.setupControls();
+  }
+
+  setupControls() {
+    document.getElementById('startButton').addEventListener('click', () => this.startExperience());
+    document.getElementById('toggleButton').addEventListener('click', () => this.togglePlayback());
+  }
+
+  async startExperience() {
+    if (!this.isInitialized) {
+      this.audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      this.analyser = this.audioCtx.createAnalyser();
+      this.setup();
+      this.createStarfield();
+      this.initializeStoryElements();
+      this.isInitialized = true;
+    }
+    
+    document.getElementById('startScreen').classList.add('hidden');
+    document.getElementById('toggleButton').classList.remove('hidden');
+    
+    this.audio.play();
+    this.startStorySequence();
+    this.draw();
+  }
+
+  togglePlayback() {
+    const toggleButton = document.getElementById('toggleButton');
+    if (this.audio.paused) {
+      this.audio.play();
+      toggleButton.textContent = 'Pause';
+      this.audioCtx.resume();
+    } else {
+      this.audio.pause();
+      toggleButton.textContent = 'Play';
+      this.audioCtx.suspend();
+    }
   }
 
   setup() {
@@ -28,8 +64,6 @@ class AudioVisualizer {
     this.source = this.audioCtx.createMediaElementSource(this.audio);
     this.source.connect(this.analyser);
     this.analyser.connect(this.audioCtx.destination);
-    
-    this.audio.play().catch(e => console.log("Audio play failed:", e));
   }
 
   createStarfield() {
@@ -54,16 +88,19 @@ class AudioVisualizer {
     this.planetaryScan = document.querySelector('.planetary-scan');
     this.warningOverlay = document.querySelector('.warning-overlay');
     this.storyText = document.querySelector('.story-text');
-    
-    setTimeout(() => this.startStorySequence(), 1000);
   }
 
   startStorySequence() {
+    // Clear any existing timers
+    this.activeTimers.forEach(timer => clearTimeout(timer));
+    this.activeTimers = [];
+    
     this.storySequence.forEach((sequence, index) => {
-      setTimeout(() => {
+      const timer = setTimeout(() => {
         this.showStoryText(sequence.text);
         this.triggerEffect(index);
       }, sequence.time);
+      this.activeTimers.push(timer);
     });
   }
 
@@ -121,25 +158,27 @@ class AudioVisualizer {
   }
 
   draw() {
-    this.analyser.getByteFrequencyData(this.dataArray);
-    
-    this.ctx.fillStyle = 'rgba(0, 0, 0, 0.2)';
-    this.ctx.fillRect(0, 0, this.canvas.width, this.canvas.height);
-    
-    const barWidth = this.canvas.width / this.bufferLength * 2.5;
-    let x = 0;
-    
-    for (let i = 0; i < this.bufferLength; i++) {
-      const barHeight = this.dataArray[i] / 2;
+    if (this.analyser) {
+      this.analyser.getByteFrequencyData(this.dataArray);
       
-      const gradient = this.ctx.createLinearGradient(0, 0, 0, this.canvas.height);
-      gradient.addColorStop(0, '#3498db');
-      gradient.addColorStop(1, '#2980b9');
+      this.ctx.fillStyle = 'rgba(0, 0, 0, 0.2)';
+      this.ctx.fillRect(0, 0, this.canvas.width, this.canvas.height);
       
-      this.ctx.fillStyle = gradient;
-      this.ctx.fillRect(x, this.canvas.height - barHeight, barWidth, barHeight);
+      const barWidth = this.canvas.width / this.bufferLength * 2.5;
+      let x = 0;
       
-      x += barWidth + 1;
+      for (let i = 0; i < this.bufferLength; i++) {
+        const barHeight = this.dataArray[i] / 2;
+        
+        const gradient = this.ctx.createLinearGradient(0, 0, 0, this.canvas.height);
+        gradient.addColorStop(0, '#3498db');
+        gradient.addColorStop(1, '#2980b9');
+        
+        this.ctx.fillStyle = gradient;
+        this.ctx.fillRect(x, this.canvas.height - barHeight, barWidth, barHeight);
+        
+        x += barWidth + 1;
+      }
     }
     
     requestAnimationFrame(this.draw.bind(this));
@@ -147,13 +186,5 @@ class AudioVisualizer {
 }
 
 document.addEventListener('DOMContentLoaded', () => {
-  const visualizer = new AudioVisualizer();
-  visualizer.draw();
+  window.visualizer = new AudioVisualizer();
 });
-
-document.addEventListener('click', () => {
-  const audio = document.getElementById('bgMusic');
-  if (audio.paused) {
-    audio.play();
-  }
-}, { once: true });
