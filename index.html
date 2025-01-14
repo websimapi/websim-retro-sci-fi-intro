@@ -1,0 +1,25 @@
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Retro Sci-Fi Intro</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div id="scene">
+    <canvas id="visualizer"></canvas>
+    <div id="starfield"></div>
+    <div class="spacecraft">
+      <svg viewBox="0 0 100 50" class="ship">
+        <path d="M10,25 L30,10 L80,10 L90,25 L80,40 L30,40 L10,25" fill="#3498db"/>
+        <path d="M20,25 L40,15 L70,15 L80,25 L70,35 L40,35 L20,25" fill="#2980b9"/>
+        <circle cx="60" cy="25" r="5" fill="#e74c3c"/>
+      </svg>
+    </div>
+    <div class="energy-beam"></div>
+    <audio id="bgMusic" src="/Pixelated Paths - Track 1 - Sonauto.wav" loop></audio>
+  </div>
+  <script src="script.js" type="module"></script>
+<script defer src="https://static.cloudflareinsights.com/beacon.min.js/v8c78df7c7c0f484497ecbca7046644da1771523124516" integrity="sha512-8DS7rgIrAmghBFwoOTujcf6D9rXvH8xm8JQ1Ja01h9QX8EzXldiszufYa4IFfKdLUKTTrnSFXLDkUEOTrZQ8Qg==" data-cf-beacon='{"version":"2024.11.0","token":"4c6229722a6346bc8eb5cb0e5eae5d41","server_timing":{"name":{"cfCacheStatus":true,"cfEdge":true,"cfExtPri":true,"cfL4":true,"cfOrigin":true,"cfSpeedBrain":true},"location_startswith":null}}' crossorigin="anonymous"></script>
+</body>
+</html>

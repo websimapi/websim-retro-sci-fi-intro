@@ -1,0 +1,72 @@
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+body {
+  background: #000;
+  overflow: hidden;
+}
+
+#scene {
+  width: 100vw;
+  height: 100vh;
+  position: relative;
+  background: linear-gradient(to bottom, #000022, #000044);
+}
+
+#visualizer {
+  position: absolute;
+  bottom: 0;
+  width: 100%;
+  height: 150px;
+  z-index: 2;
+}
+
+.spacecraft {
+  position: absolute;
+  width: 150px;
+  height: 75px;
+  z-index: 3;
+  animation: shipFlight 15s infinite;
+}
+
+.ship {
+  width: 100%;
+  height: 100%;
+  filter: drop-shadow(0 0 10px #3498db);
+}
+
+.energy-beam {
+  position: absolute;
+  width: 4px;
+  height: 100vh;
+  background: linear-gradient(to bottom, rgba(52, 152, 219, 0), rgba(52, 152, 219, 0.8));
+  z-index: 1;
+  animation: beamScan 8s infinite;
+  transform-origin: top;
+  opacity: 0;
+}
+
+#starfield {
+  position: absolute;
+  width: 100%;
+  height: 100%;
+  z-index: 1;
+}
+
+@keyframes shipFlight {
+  0% { transform: translate(-200px, 50vh) rotate(0deg); }
+  20% { transform: translate(20vw, 30vh) rotate(-5deg); }
+  40% { transform: translate(40vw, 60vh) rotate(5deg); }
+  60% { transform: translate(60vw, 20vh) rotate(-5deg); }
+  80% { transform: translate(80vw, 40vh) rotate(5deg); }
+  100% { transform: translate(120vw, 50vh) rotate(0deg); }
+}
+
+@keyframes beamScan {
+  0%, 100% { transform: scaleY(0); opacity: 0; left: -100%; }
+  20%, 80% { transform: scaleY(1); opacity: 1; }
+  90% { transform: scaleY(0); opacity: 0; left: 200%; }
+}
