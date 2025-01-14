@@ -9,9 +9,13 @@ class AudioVisualizer {
     this.isInitialized = false;
     this.storySequence = [
       { text: "Deep Space - Sector 7", time: 2000 },
+      { text: "Scout Ship Detected", time: 4000 },
       { text: "Anomalous Energy Readings Detected", time: 6000 },
+      { text: "Battle Cruiser Approaching", time: 8000 },
       { text: "Initiating Planetary Scan...", time: 10000 },
+      { text: "Stealth Vessel Signature Found", time: 12000 },
       { text: "WARNING: Unknown Signatures Present", time: 14000 },
+      { text: "Mothership Entering Sector", time: 16000 },
       { text: "Multiple Hostile Entities Confirmed", time: 18000 }
     ];
     this.activeTimers = [];
@@ -126,23 +130,84 @@ class AudioVisualizer {
 
   triggerEffect(index) {
     switch(index) {
-      case 1:
-        this.createRadarPing(40, 60);
+      case 0:
+        this.createShip('scout');
         break;
       case 2:
+        this.createRadarPing(40, 60);
+        break;
+      case 3:
+        this.createShip('battle');
+        break;
+      case 4:
         this.planetaryScan.style.opacity = '1';
         this.planetaryScan.style.left = '50%';
         this.planetaryScan.style.top = '50%';
         this.planetaryScan.style.transform = 'translate(-50%, -50%)';
         break;
-      case 3:
+      case 5:
+        this.createShip('stealth');
+        break;
+      case 6:
         this.warningOverlay.style.animation = 'warningFlash 1s infinite';
         this.createAnomaly();
         break;
-      case 4:
+      case 7:
+        this.createShip('mothership');
+        break;
+      case 8:
         this.intensifyEffects();
         break;
     }
+  }
+
+  createShip(type) {
+    const shipContainer = document.createElement('div');
+    shipContainer.className = `spacecraft ${type}-ship`;
+    
+    const shipSVG = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+    shipSVG.setAttribute('viewBox', '0 0 100 50');
+    shipSVG.className = 'ship';
+    
+    let pathData = '';
+    switch(type) {
+      case 'scout':
+        pathData = `
+          <path d="M10,25 L30,10 L80,10 L90,25 L80,40 L30,40 L10,25" fill="#3498db"/>
+          <path d="M20,25 L40,15 L70,15 L80,25 L70,35 L40,35 L20,25" fill="#2980b9"/>
+          <circle cx="60" cy="25" r="5" fill="#e74c3c"/>
+        `;
+        break;
+      case 'battle':
+        pathData = `
+          <path d="M5,25 L20,5 L90,5 L95,25 L90,45 L20,45 L5,25" fill="#e74c3c"/>
+          <path d="M15,25 L30,10 L80,10 L85,25 L80,40 L30,40 L15,25" fill="#c0392b"/>
+          <rect x="40" y="20" width="30" height="10" fill="#95a5a6"/>
+          <circle cx="75" cy="25" r="5" fill="#f1c40f"/>
+        `;
+        break;
+      case 'stealth':
+        pathData = `
+          <path d="M10,25 L40,15 L90,25 L40,35 Z" fill="#2c3e50"/>
+          <path d="M30,25 L50,20 L80,25 L50,30 Z" fill="#34495e"/>
+          <polygon points="70,23 75,25 70,27" fill="#3498db"/>
+        `;
+        break;
+      case 'mothership':
+        pathData = `
+          <path d="M20,25 L35,5 L65,5 L80,25 L65,45 L35,45 Z" fill="#9b59b6"/>
+          <circle cx="50" cy="25" r="15" fill="#8e44ad"/>
+          <circle cx="50" cy="25" r="10" fill="#2c3e50"/>
+          <circle cx="50" cy="25" r="5" fill="#f1c40f"/>
+          <path d="M30,15 L20,25 L30,35" fill="none" stroke="#ecf0f1" stroke-width="2"/>
+          <path d="M70,15 L80,25 L70,35" fill="none" stroke="#ecf0f1" stroke-width="2"/>
+        `;
+        break;
+    }
+    
+    shipSVG.innerHTML = pathData;
+    shipContainer.appendChild(shipSVG);
+    document.getElementById('scene').appendChild(shipContainer);
   }
 
   createRadarPing(x, y) {
