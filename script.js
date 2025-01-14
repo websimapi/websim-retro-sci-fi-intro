@@ -30,8 +30,11 @@ class AudioVisualizer {
     this.projectiles = new Set();
     this.lastFrameTime = 0;
     this.deltaTime = 0;
+    this.homeBaseHealth = 100;
+    this.baseHealthElement = null;
     this.setupControls();
     this.setupClickHandler();
+    this.setupHomeBase();
   }
 
   setupControls() {
@@ -369,16 +372,6 @@ class AudioVisualizer {
     return damages[type] || 10;
   }
 
-  getProjectileColor(shipType) {
-    const colors = {
-      scout: '#3498db',
-      battle: '#e74c3c',
-      stealth: '#2ecc71',
-      mothership: '#9b59b6'
-    };
-    return colors[shipType] || '#fff';
-  }
-
   getProjectileDirection(shipType) {
     const directions = {
       scout: { x: 1, y: 0 },
@@ -434,6 +427,29 @@ class AudioVisualizer {
 
     // Check collisions
     this.checkCollisions();
+
+    // Check for ships crossing the screen
+    this.ships.forEach(ship => {
+      const bounds = ship.element.getBoundingClientRect();
+      
+      // Check if enemy ships have crossed to the left side
+      if (bounds.right < 0) {
+        // Different ships cause different damage amounts
+        const damageAmount = {
+          scout: 5,
+          battle: 15,
+          stealth: 10,
+          frigate: 20,
+          interceptor: 8,
+          carrier: 25,
+          mothership: 40
+        }[ship.type] || 10;
+        
+        this.damageHomeBase(damageAmount);
+        ship.element.remove();
+        this.ships.delete(ship);
+      }
+    });
 
     requestAnimationFrame(this.updateGameState.bind(this));
   }
@@ -745,6 +761,92 @@ class AudioVisualizer {
       }, 1000);
     }, 500);
   }
+
+  setupHomeBase() {
+    const healthContainer = document.createElement('div');
+    healthContainer.id = 'homeBaseHealth';
+    
+    const healthBar = document.createElement('div');
+    healthBar.id = 'healthBar';
+    healthBar.style.width = '100%';
+    healthBar.style.height = '20px';
+    healthBar.style.background = '#3498db';
+    
+    healthContainer.appendChild(healthBar);
+    document.body.appendChild(healthContainer);
+    
+    this.baseHealthElement = healthBar;
+    this.updateHealthBar();
+  }
+
+  updateHealthBar() {
+    if (this.baseHealthElement) {
+      this.baseHealthElement.style.width = `${this.homeBaseHealth}%`;
+      
+      // Update health bar color based on remaining health
+      if (this.homeBaseHealth > 60) {
+        this.baseHealthElement.style.background = '#3498db';
+      } else if (this.homeBaseHealth > 30) {
+        this.baseHealthElement.style.background = '#f1c40f';
+      } else {
+        this.baseHealthElement.style.background = '#e74c3c';
+      }
+    }
+  }
+
+  damageHomeBase(amount) {
+    this.homeBaseHealth = Math.max(0, this.homeBaseHealth - amount);
+    this.updateHealthBar();
+    
+    // Flash effect when taking damage
+    const container = document.getElementById('homeBaseHealth');
+    container.classList.add('damage-flash');
+    setTimeout(() => container.classList.remove('damage-flash'), 300);
+    
+    // Check for game over
+    if (this.homeBaseHealth <= 0) {
+      this.gameOver();
+    }
+  }
+
+  gameOver() {
+    this.isPaused = true;
+    this.audio.pause();
+    
+    const gameOverScreen = document.createElement('div');
+    gameOverScreen.style.cssText = `
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.9);
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      gap: 20px;
+      z-index: 1000;
+    `;
+    
+    const gameOverText = document.createElement('h1');
+    gameOverText.textContent = 'Base Destroyed - Mission Failed';
+    gameOverText.style.cssText = `
+      color: #e74c3c;
+      font-family: 'Orbitron', sans-serif;
+      font-size: 36px;
+      text-align: center;
+    `;
+    
+    const restartButton = document.createElement('button');
+    restartButton.textContent = 'Restart Mission';
+    restartButton.className = 'button';
+    restartButton.addEventListener('click', () => {
+      window.location.reload();
+    });
+    
+    gameOverScreen.appendChild(gameOverText);
+    gameOverScreen.appendChild(restartButton);
+    document.body.appendChild(gameOverScreen);
+  }
+
 }
 
 document.addEventListener('DOMContentLoaded', () => {
