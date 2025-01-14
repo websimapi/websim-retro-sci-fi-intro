@@ -146,17 +146,17 @@ class AudioVisualizer {
   triggerEffect(index) {
     switch(index) {
       case 0:
-        this.createShip('scout');
+        this.createShip('scout', 'left');
         break;
       case 1:
-        this.createShip('scout');
-        setTimeout(() => this.createShip('scout'), 1000);
+        this.createShip('scout', 'right');
+        setTimeout(() => this.createShip('scout', 'left'), 1000);
         break;
       case 2:
         this.createRadarPing(40, 60);
         break;
       case 3:
-        this.createShip('battle');
+        this.createShip('battle', 'right');
         break;
       case 4:
         this.planetaryScan.style.opacity = '1';
@@ -165,44 +165,44 @@ class AudioVisualizer {
         this.planetaryScan.style.transform = 'translate(-50%, -50%)';
         break;
       case 5:
-        this.createShip('stealth');
+        this.createShip('stealth', 'left');
         break;
       case 6:
-        this.createShip('interceptor');
-        setTimeout(() => this.createShip('interceptor'), 1000);
+        this.createShip('interceptor', 'right');
+        setTimeout(() => this.createShip('interceptor', 'left'), 1000);
         break;
       case 7:
         this.warningOverlay.style.animation = 'warningFlash 1s infinite';
         this.createAnomaly();
         break;
       case 8:
-        this.createShip('frigate');
-        setTimeout(() => this.createShip('frigate'), 1500);
+        this.createShip('frigate', 'left');
+        setTimeout(() => this.createShip('frigate', 'right'), 1500);
         break;
       case 9:
-        this.createShip('carrier');
+        this.createShip('carrier', 'right');
         break;
       case 10:
-        this.createShip('mothership');
+        this.createShip('mothership', 'left');
         break;
       case 11:
         this.intensifyEffects();
-        this.createShip('battle');
-        this.createShip('interceptor');
+        this.createShip('battle', 'right');
+        this.createShip('interceptor', 'left');
         break;
       case 12:
-        this.createShip('frigate');
-        this.createShip('stealth');
+        this.createShip('frigate', 'right');
+        this.createShip('stealth', 'left');
         break;
       case 13:
-        this.createShip('battle');
-        this.createShip('carrier');
-        setTimeout(() => this.createShip('mothership'), 2000);
+        this.createShip('battle', 'left');
+        this.createShip('carrier', 'right');
+        setTimeout(() => this.createShip('mothership', 'left'), 2000);
         break;
     }
   }
 
-  createShip(type) {
+  createShip(type, side = Math.random() < 0.5 ? 'left' : 'right') {
     const shipContainer = document.createElement('div');
     shipContainer.className = `spacecraft ${type}-ship`;
     
@@ -310,6 +310,12 @@ class AudioVisualizer {
     
     shipSVG.innerHTML = pathData;
     shipContainer.appendChild(shipSVG);
+    
+    // Adjust ship direction based on side
+    if (side === 'right') {
+      shipContainer.style.transform = 'scaleX(-1)';
+    }
+    
     document.getElementById('scene').appendChild(shipContainer);
 
     const shipData = {
@@ -320,6 +326,7 @@ class AudioVisualizer {
       fireRate,
       lastFired: 0,
       projectileType,
+      startingSide: side,
       bounds: shipContainer.getBoundingClientRect()
     };
     
@@ -328,6 +335,9 @@ class AudioVisualizer {
   }
 
   startShipBehavior(ship) {
+    // Determine ship's side and target
+    ship.startingSide = ship.element.getBoundingClientRect().left < window.innerWidth / 2 ? 'left' : 'right';
+    
     const fireProjectile = () => {
       if (this.isPaused) return;
       
@@ -373,16 +383,23 @@ class AudioVisualizer {
   }
 
   getProjectileDirection(shipType) {
+    // Get the ship's current position
+    const ship = Array.from(this.ships).find(s => s.type === shipType);
+    if (!ship) return { x: 1, y: 0 };
+
+    // Determine direction based on starting side
+    const baseDirection = ship.startingSide === 'left' ? 1 : -1;
+    
     const directions = {
-      scout: { x: 1, y: 0 },
-      battle: { x: -1, y: 0 },
-      stealth: { x: 1, y: 0.2 },
-      mothership: { x: 0, y: 1 },
-      frigate: { x: 0, y: 1 },
-      interceptor: { x: 1, y: 0 },
-      carrier: { x: -1, y: 0 }
+      scout: { x: baseDirection, y: 0 },
+      battle: { x: baseDirection, y: 0 },
+      stealth: { x: baseDirection, y: 0.2 },
+      mothership: { x: baseDirection, y: 0 },
+      frigate: { x: baseDirection, y: 0 },
+      interceptor: { x: baseDirection, y: 0 },
+      carrier: { x: baseDirection, y: 0 }
     };
-    return directions[shipType] || { x: 1, y: 0 };
+    return directions[shipType] || { x: baseDirection, y: 0 };
   }
 
   createShieldEffect(bounds) {
@@ -423,17 +440,10 @@ class AudioVisualizer {
     // Update ships
     this.ships.forEach(ship => {
       ship.bounds = ship.element.getBoundingClientRect();
-    });
-
-    // Check collisions
-    this.checkCollisions();
-
-    // Check for ships crossing the screen
-    this.ships.forEach(ship => {
-      const bounds = ship.element.getBoundingClientRect();
       
-      // Check if enemy ships have crossed to the left side
-      if (bounds.right < 0) {
+      // Check if ships have crossed to the opposite side
+      if ((ship.startingSide === 'left' && ship.bounds.left > window.innerWidth) ||
+          (ship.startingSide === 'right' && ship.bounds.right < 0)) {
         // Different ships cause different damage amounts
         const damageAmount = {
           scout: 5,
@@ -450,6 +460,9 @@ class AudioVisualizer {
         this.ships.delete(ship);
       }
     });
+
+    // Check collisions
+    this.checkCollisions();
 
     requestAnimationFrame(this.updateGameState.bind(this));
   }

@@ -37,6 +37,10 @@ body {
   filter: brightness(2);
 }
 
+.spacecraft.right-to-left {
+  transform: scaleX(-1);
+}
+
 .ship {
   width: 100%;
   height: 100%;
@@ -166,25 +170,16 @@ body {
 
 @keyframes scoutFlight {
   0% { transform: translate(-200px, 50vh) rotate(0deg) translateY(0); }
-  20% { transform: translate(20vw, 30vh) rotate(-5deg) translateY(-20px); }
-  40% { transform: translate(40vw, 60vh) rotate(5deg) translateY(20px); }
-  60% { transform: translate(60vw, 20vh) rotate(-5deg) translateY(-30px); }
-  80% { transform: translate(80vw, 40vh) rotate(5deg) translateY(30px); }
   100% { transform: translate(120vw, 50vh) rotate(0deg) translateY(0); }
 }
 
 @keyframes battleFlight {
   0% { transform: translate(120vw, 30vh) rotate(0deg) translateY(0); }
-  25% { transform: translate(80vw, 40vh) rotate(5deg) translateY(30px); }
-  50% { transform: translate(50vw, 20vh) rotate(-5deg) translateY(-30px); }
-  75% { transform: translate(20vw, 60vh) rotate(5deg) translateY(20px); }
   100% { transform: translate(-200px, 30vh) rotate(0deg) translateY(0); }
 }
 
 @keyframes stealthFlight {
   0% { transform: translate(-150px, 70vh) rotate(0deg) translateY(0) scale(1); opacity: 0.4; }
-  30% { transform: translate(30vw, 50vh) rotate(-10deg) translateY(-20px) scale(1.2); opacity: 0.8; }
-  60% { transform: translate(60vw, 40vh) rotate(10deg) translateY(20px) scale(0.8); opacity: 0.4; }
   100% { transform: translate(110vw, 70vh) rotate(0deg) translateY(0) scale(1); opacity: 0.8; }
 }
 
@@ -235,24 +230,16 @@ body {
 
 @keyframes frigateFlight {
   0% { transform: translate(-200px, 40vh) rotate(0deg); }
-  20% { transform: translate(25vw, 35vh) rotate(-8deg); }
-  40% { transform: translate(45vw, 55vh) rotate(8deg); }
-  60% { transform: translate(65vw, 25vh) rotate(-8deg); }
-  80% { transform: translate(85vw, 45vh) rotate(8deg); }
   100% { transform: translate(120vw, 40vh) rotate(0deg); }
 }
 
 @keyframes interceptorFlight {
-  0%, 100% { transform: translate(-150px, 60vh) rotate(0deg) scale(1); }
-  25% { transform: translate(25vw, 40vh) rotate(-15deg) scale(1.1); }
-  50% { transform: translate(50vw, 70vh) rotate(15deg) scale(0.9); }
-  75% { transform: translate(75vw, 30vh) rotate(-15deg) scale(1.1); }
+  0% { transform: translate(-150px, 60vh) rotate(0deg) scale(1); }
+  100% { transform: translate(120vw, 60vh) rotate(0deg) scale(1); }
 }
 
 @keyframes carrierFlight {
   0% { transform: translate(120vw, 20vh) rotate(0deg); }
-  30% { transform: translate(70vw, 35vh) rotate(5deg); }
-  60% { transform: translate(40vw, 25vh) rotate(-5deg); }
   100% { transform: translate(-300px, 20vh) rotate(0deg); }
 }
 
