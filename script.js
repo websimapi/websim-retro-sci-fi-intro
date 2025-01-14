@@ -167,7 +167,7 @@ class AudioVisualizer {
     
     const shipSVG = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
     shipSVG.setAttribute('viewBox', '0 0 100 50');
-    shipSVG.className = 'ship';
+    shipSVG.setAttribute('class', 'ship');
     
     let pathData = '';
     switch(type) {
