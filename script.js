@@ -6,8 +6,16 @@ class AudioVisualizer {
     this.audioCtx = new (window.AudioContext || window.webkitAudioContext)();
     this.analyser = this.audioCtx.createAnalyser();
     this.source = null;
+    this.storySequence = [
+      { text: "Deep Space - Sector 7", time: 2000 },
+      { text: "Anomalous Energy Readings Detected", time: 6000 },
+      { text: "Initiating Planetary Scan...", time: 10000 },
+      { text: "WARNING: Unknown Signatures Present", time: 14000 },
+      { text: "Multiple Hostile Entities Confirmed", time: 18000 }
+    ];
     this.setup();
     this.createStarfield();
+    this.initializeStoryElements();
   }
 
   setup() {
@@ -42,6 +50,76 @@ class AudioVisualizer {
     }
   }
 
+  initializeStoryElements() {
+    this.planetaryScan = document.querySelector('.planetary-scan');
+    this.warningOverlay = document.querySelector('.warning-overlay');
+    this.storyText = document.querySelector('.story-text');
+    
+    setTimeout(() => this.startStorySequence(), 1000);
+  }
+
+  startStorySequence() {
+    this.storySequence.forEach((sequence, index) => {
+      setTimeout(() => {
+        this.showStoryText(sequence.text);
+        this.triggerEffect(index);
+      }, sequence.time);
+    });
+  }
+
+  showStoryText(text) {
+    this.storyText.style.animation = 'none';
+    this.storyText.offsetHeight; // Trigger reflow
+    this.storyText.textContent = text;
+    this.storyText.style.animation = 'textFade 4s forwards';
+  }
+
+  triggerEffect(index) {
+    switch(index) {
+      case 1:
+        this.createRadarPing(40, 60);
+        break;
+      case 2:
+        this.planetaryScan.style.opacity = '1';
+        this.planetaryScan.style.left = '50%';
+        this.planetaryScan.style.top = '50%';
+        this.planetaryScan.style.transform = 'translate(-50%, -50%)';
+        break;
+      case 3:
+        this.warningOverlay.style.animation = 'warningFlash 1s infinite';
+        this.createAnomaly();
+        break;
+      case 4:
+        this.intensifyEffects();
+        break;
+    }
+  }
+
+  createRadarPing(x, y) {
+    const ping = document.createElement('div');
+    ping.className = 'radar-ping';
+    ping.style.left = `${x}%`;
+    ping.style.top = `${y}%`;
+    ping.style.animation = 'radarPing 2s infinite';
+    document.getElementById('scene').appendChild(ping);
+  }
+
+  createAnomaly() {
+    const anomaly = document.createElement('div');
+    anomaly.className = 'anomaly';
+    anomaly.style.left = `${Math.random() * 80 + 10}%`;
+    anomaly.style.top = `${Math.random() * 80 + 10}%`;
+    anomaly.style.animation = 'anomalyPulse 2s infinite';
+    document.getElementById('scene').appendChild(anomaly);
+  }
+
+  intensifyEffects() {
+    for(let i = 0; i < 3; i++) {
+      setTimeout(() => this.createAnomaly(), i * 1000);
+    }
+    document.querySelector('.energy-beam').style.animation = 'beamScan 4s infinite';
+  }
+
   draw() {
     this.analyser.getByteFrequencyData(this.dataArray);
     
@@ -73,7 +151,6 @@ document.addEventListener('DOMContentLoaded', () => {
   visualizer.draw();
 });
 
-// Add click-to-start functionality for browsers that require user interaction
 document.addEventListener('click', () => {
   const audio = document.getElementById('bgMusic');
   if (audio.paused) {

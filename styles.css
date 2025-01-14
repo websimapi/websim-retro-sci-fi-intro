@@ -7,6 +7,7 @@
 body {
   background: #000;
   overflow: hidden;
+  font-family: 'Orbitron', sans-serif;
 }
 
 #scene {
@@ -56,6 +57,68 @@ body {
   z-index: 1;
 }
 
+.story-text {
+  position: absolute;
+  color: #3498db;
+  font-size: 24px;
+  text-shadow: 0 0 10px #3498db;
+  opacity: 0;
+  z-index: 4;
+  text-align: center;
+  width: 100%;
+  padding: 20px;
+  transform: translateY(20px);
+}
+
+.planetary-scan {
+  position: absolute;
+  width: 300px;
+  height: 300px;
+  border: 2px solid #3498db;
+  border-radius: 50%;
+  opacity: 0;
+  z-index: 2;
+}
+
+.scan-line {
+  position: absolute;
+  width: 100%;
+  height: 2px;
+  background: #3498db;
+  top: 50%;
+  transform-origin: center;
+  animation: scanRotate 2s linear infinite;
+}
+
+.warning-overlay {
+  position: absolute;
+  inset: 0;
+  background: rgba(231, 76, 60, 0);
+  z-index: 3;
+  pointer-events: none;
+}
+
+.anomaly {
+  position: absolute;
+  width: 50px;
+  height: 50px;
+  background: radial-gradient(circle, #e74c3c 0%, transparent 70%);
+  filter: blur(5px);
+  opacity: 0;
+  z-index: 2;
+}
+
+.radar-ping {
+  position: absolute;
+  width: 20px;
+  height: 20px;
+  background: transparent;
+  border: 2px solid #3498db;
+  border-radius: 50%;
+  opacity: 0;
+  transform: translate(-50%, -50%);
+}
+
 @keyframes shipFlight {
   0% { transform: translate(-200px, 50vh) rotate(0deg); }
   20% { transform: translate(20vw, 30vh) rotate(-5deg); }
@@ -69,4 +132,31 @@ body {
   0%, 100% { transform: scaleY(0); opacity: 0; left: -100%; }
   20%, 80% { transform: scaleY(1); opacity: 1; }
   90% { transform: scaleY(0); opacity: 0; left: 200%; }
+}
+
+@keyframes scanRotate {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+
+@keyframes textFade {
+  0% { opacity: 0; transform: translateY(20px); }
+  10% { opacity: 1; transform: translateY(0); }
+  90% { opacity: 1; transform: translateY(0); }
+  100% { opacity: 0; transform: translateY(-20px); }
+}
+
+@keyframes warningFlash {
+  0%, 100% { background: rgba(231, 76, 60, 0); }
+  50% { background: rgba(231, 76, 60, 0.2); }
+}
+
+@keyframes anomalyPulse {
+  0%, 100% { transform: scale(1); opacity: 0.5; }
+  50% { transform: scale(1.2); opacity: 0.8; }
+}
+
+@keyframes radarPing {
+  0% { transform: translate(-50%, -50%) scale(0); opacity: 1; }
+  100% { transform: translate(-50%, -50%) scale(3); opacity: 0; }
 }
