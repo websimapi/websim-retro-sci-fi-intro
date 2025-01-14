@@ -51,11 +51,13 @@ class AudioVisualizer {
       this.audio.pause();
       toggleButton.textContent = 'Play';
       this.audioCtx.suspend();
+      document.body.classList.add('paused');
       this.pauseAllAnimations();
     } else {
       this.audio.play();
       toggleButton.textContent = 'Pause';
       this.audioCtx.resume();
+      document.body.classList.remove('paused');
       this.resumeAllAnimations();
     }
   }
@@ -101,6 +103,9 @@ class AudioVisualizer {
     this.activeTimers.forEach(timer => clearTimeout(timer));
     this.activeTimers = [];
     
+    // Store sequence start time
+    this.sequenceStartTime = Date.now();
+    
     this.storySequence.forEach((sequence, index) => {
       const timer = setTimeout(() => {
         this.showStoryText(sequence.text);
@@ -111,6 +116,8 @@ class AudioVisualizer {
   }
 
   showStoryText(text) {
+    if (this.isPaused) return; // Don't show new text while paused
+    
     this.storyText.style.animation = 'none';
     this.storyText.offsetHeight; // Trigger reflow
     this.storyText.textContent = text;
@@ -164,13 +171,16 @@ class AudioVisualizer {
   }
 
   pauseAllAnimations() {
+    // Add paused class to story text
+    this.storyText.classList.add('paused');
+    
     // Pause all animated elements
     document.body.style.setProperty('animation-play-state', 'paused', 'important');
     
     // Get all elements with animations
     const animatedElements = document.querySelectorAll(
       '.spacecraft, .energy-beam, .planetary-scan, .scan-line, ' +
-      '.radar-ping, .anomaly, .warning-overlay, #starfield > div'
+      '.radar-ping, .anomaly, .warning-overlay, #starfield > div, .story-text'
     );
     
     // Pause each element's animations
@@ -183,16 +193,22 @@ class AudioVisualizer {
       cancelAnimationFrame(this.animationFrame);
       this.animationFrame = null;
     }
+
+    // Pause all active timers
+    this.activeTimers.forEach(timer => clearTimeout(timer));
   }
 
   resumeAllAnimations() {
+    // Remove paused class from story text
+    this.storyText.classList.remove('paused');
+    
     // Resume all animated elements
     document.body.style.setProperty('animation-play-state', 'running', 'important');
     
     // Get all elements with animations
     const animatedElements = document.querySelectorAll(
       '.spacecraft, .energy-beam, .planetary-scan, .scan-line, ' +
-      '.radar-ping, .anomaly, .warning-overlay, #starfield > div'
+      '.radar-ping, .anomaly, .warning-overlay, #starfield > div, .story-text'
     );
     
     // Resume each element's animations
@@ -204,6 +220,30 @@ class AudioVisualizer {
     if (!this.animationFrame) {
       this.draw();
     }
+
+    // Restart story sequence from current point
+    this.restartStoryFromCurrentPoint();
+  }
+
+  restartStoryFromCurrentPoint() {
+    // Calculate how much time has passed
+    const currentTime = Date.now() - this.sequenceStartTime;
+    
+    // Filter and adjust remaining sequences
+    const remainingSequences = this.storySequence.filter(seq => seq.time > currentTime)
+      .map(seq => ({
+        ...seq,
+        time: seq.time - currentTime
+      }));
+
+    // Start remaining sequences
+    remainingSequences.forEach((sequence) => {
+      const timer = setTimeout(() => {
+        this.showStoryText(sequence.text);
+        this.triggerEffect(this.storySequence.findIndex(s => s.text === sequence.text));
+      }, sequence.time);
+      this.activeTimers.push(timer);
+    });
   }
 
   draw() {

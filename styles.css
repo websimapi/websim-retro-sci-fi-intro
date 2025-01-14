@@ -213,6 +213,15 @@ body {
   animation-play-state: paused !important;
 }
 
+.paused * {
+  animation-play-state: paused !important;
+  transition: none !important;
+}
+
+.story-text.paused {
+  animation-play-state: paused !important;
+}
+
 .hidden {
   display: none !important;
 }
